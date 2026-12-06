@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LDPO — برنامه‌ریزی پرکن ایرانول</title>
+<style>
+:root {
+  --ink:#1c2416; --mut:#5e6756; --line:#e4dcc8; --bg:#f3efe4; --card:#fffdf8;
+  --green:#1b5c38; --green-d:#10281c; --gold:#9a7433; --ok:#1e7a46; --warn:#8a5a12; --bad:#9d2c2c;
+}
+* { box-sizing:border-box; }
+body { margin:0; font-family:Tahoma, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+header { background:var(--green-d); color:#f6f1e4; padding:22px 28px 18px; border-bottom:4px solid var(--gold); }
+.brand { display:flex; gap:16px; align-items:center; max-width:1180px; margin:0 auto; }
+.mark { border:1px solid var(--gold); color:var(--gold); font-weight:bold; letter-spacing:.08em; padding:.45em .7em; border-radius:10px; }
+h1 { margin:0; font-size:clamp(1.25rem, 2.4vw, 1.7rem); font-weight:700; }
+header p { margin:.35em 0 0; color:#d9d0bc; font-size:.88rem; }
+main { max-width:1180px; margin:0 auto; padding:8px 20px 40px; }
+.tabs { display:flex; flex-wrap:wrap; gap:8px; position:sticky; top:0; z-index:4; background:linear-gradient(var(--bg) 75%, transparent); padding:12px 0; }
+.tabs button { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:.48em 1em; font:inherit; cursor:pointer; }
+.tabs button[aria-selected="true"] { background:var(--green); color:#fff; border-color:var(--green); }
+.live { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 14px; margin-bottom:14px; }
+.pulse { width:9px; height:9px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 0 rgba(30,122,70,.6); animation:beat 1.6s infinite; display:inline-block; }
+@keyframes beat { 50% { box-shadow:0 0 0 6px rgba(30,122,70,0); } }
+.live b { font-size:.92rem; }
+.live span, .note, .sub { color:var(--mut); font-size:.8rem; line-height:1.7; }
+.panel { display:none; }
+.panel.active { display:block; }
+.banner { background:#f8f1dc; border:1px solid #ead9ae; border-radius:14px; padding:10px 14px; margin:0 0 14px; font-size:.84rem; line-height:1.8; }
+.kpis { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+.kpi, .card, .mod { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; }
+.kpi b { display:block; font-size:1.45rem; color:var(--green); margin:.15em 0; }
+.kpi em, .card em { font-style:normal; color:var(--mut); font-size:.78rem; }
+.grid2 { display:grid; grid-template-columns:1.1fr .9fr; gap:12px; }
+.actions { display:grid; gap:8px; }
+.actions article { border-right:4px solid var(--gold); padding:8px 12px; background:#fff; border-radius:12px; border:1px solid var(--line); border-right-width:4px; }
+.actions h3 { margin:0 0 .25em; font-size:.95rem; }
+.actions p { margin:0; font-size:.84rem; line-height:1.75; }
+h2 { font-size:1.15rem; margin:.2em 0 .4em; }
+h3 { font-size:.98rem; margin:.2em 0; }
+table { width:100%; border-collapse:collapse; font-size:.82rem; }
+th, td { border-bottom:1px solid var(--line); padding:.45em .4em; text-align:right; vertical-align:top; }
+th { color:var(--green); font-weight:700; }
+.tag { display:inline-block; border-radius:99px; padding:.05em .55em; font-size:.75rem; background:#e7f3ea; color:var(--ok); }
+.tag.warn { background:#f8ecd4; color:var(--warn); }
+.tag.bad { background:#f8e4e2; color:var(--bad); }
+.tag.idle { background:#eeeae2; color:#5c564c; }
+select, button.ghost { font:inherit; border:1px solid var(--line); background:#fff; border-radius:10px; padding:.35em .7em; }
+.chart { width:100%; height:auto; display:block; }
+.gantt { display:grid; gap:6px; margin:.4em 0 1em; }
+.grow { display:grid; grid-template-columns:minmax(140px, 220px) 1fr; gap:8px; align-items:center; font-size:.78rem; }
+.track { position:relative; height:18px; background:#efe8d8; border-radius:99px; direction:rtl; }
+.track i { position:absolute; top:0; bottom:0; border-radius:99px; }
+.lines { display:grid; gap:12px; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.mini b { display:block; font-size:1.15rem; }
+.barline { display:flex; align-items:center; gap:8px; margin:.28em 0; font-size:.8rem; }
+.barline span { min-width:7.5em; }
+.barline u { flex:1; height:10px; background:#efe8d8; border-radius:99px; display:block; text-decoration:none; }
+.barline i { display:block; height:100%; background:var(--green); border-radius:99px; }
+.who { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.who article, .tech { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:0 0 10px; }
+.mrow { display:grid; grid-template-columns:7.6em 1fr 4.2em; gap:8px; align-items:center; font-size:.84rem; padding:4px 6px; border-radius:8px; }
+.mrow.on { background:#eef6f0; }
+.mtrack { height:16px; background:#e7dfcf; border-radius:99px; overflow:hidden; display:flex; }
+.mtrack i { display:block; height:100%; }
+.spot { background:#fff; border:1px solid var(--line); border-right:4px solid var(--green); border-radius:14px; padding:12px 14px; min-height:88px; }
+.delta.up { color:var(--ok); font-weight:bold; }
+.delta.down { color:var(--bad); font-weight:bold; }
+.ax { font-size:12px; fill:#5e6756; font-family:Tahoma, "Segoe UI", sans-serif; }
+.subtabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+.subtabs button { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:10px; padding:.42em .9em; font:inherit; cursor:pointer; }
+.subtabs button[aria-selected="true"] { background:var(--gold); color:#fff; border-color:var(--gold); }
+.subpane { display:none; }
+.subpane.on { display:block; }
+.stance { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; margin:10px 0; }
+.stance article { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; border-top:4px solid var(--green); }
+.stance b { display:block; color:var(--green); margin-bottom:.25em; }
+td.me { background:#f4f8f4; }
+article.drv { border-right:4px solid var(--green); }
+article.drv.money { border-right-color:var(--gold); }
+article.drv.brand { border-right-color:#5e6756; }
+article.drv.on { background:#eef6f0; }
+.tech h3 { margin-bottom:.25em; }
+footer { color:var(--mut); font-size:.75rem; line-height:1.8; margin-top:18px; }
+footer a { color:var(--green); }
+@media (max-width: 900px) {
+  .kpis, .grid2, .pair, .who, .stance { grid-template-columns:1fr; }
+  .grow { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">LDPO</div>
+    <div>
+      <h1>پیش‌بینی تقاضا و برنامه خطوط پرکن روانکار</h1>
+      <p>برای شرکت نفت ایرانول · پیشنهاد شرکت پتروپالاتوس · بلوغ فناوری ۵، محیط مرتبط</p>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-home" aria-selected="true">نمای مدیران</button>
+    <button type="button" role="tab" id="tab-forecast">پیش‌بینی تقاضا</button>
+    <button type="button" role="tab" id="tab-plan">برنامه پرکن</button>
+    <button type="button" role="tab" id="tab-stock">موجودی مواد</button>
+    <button type="button" role="tab" id="tab-oee">اثربخشی خطوط</button>
+    <button type="button" role="tab" id="tab-scene">سناریو</button>
+    <button type="button" role="tab" id="tab-tech">تکنولوژی‌های به‌کاررفته</button>
+    <button type="button" role="tab" id="tab-market">مارکت</button>
+    <button type="button" role="tab" id="tab-why">چرا این محصول</button>
+  </div>
+  <div class="live" id="live"><i class="pulse"></i> <span>در حال خواندن وضعیت خط…</span></div>
+  <p id="status" class="sub">در حال آماده‌سازی محاسبه…</p>
+  <section id="panel-home" class="panel active"></section>
+  <section id="panel-forecast" class="panel"></section>
+  <section id="panel-plan" class="panel"></section>
+  <section id="panel-stock" class="panel"></section>
+  <section id="panel-oee" class="panel"></section>
+  <section id="panel-scene" class="panel"></section>
+  <section id="panel-tech" class="panel"></section>
+  <section id="panel-market" class="panel"></section>
+  <section id="panel-why" class="panel"></section>
+  <footer id="foot"></footer>
+</main>
+<script>
+const fa = (n, d=0) => Number(n).toLocaleString("fa-IR", { maximumFractionDigits:d, minimumFractionDigits:d });
+const pct = (x) => fa(Number(x) * 100, 1) + "٪";
+function vol(l) {
+  const x = Number(l);
+  if (Math.abs(x) >= 1e6) return fa(x / 1e6, 2) + " میلیون لیتر";
+  if (Math.abs(x) >= 1000) return fa(x / 1000, 1) + " هزار لیتر";
+  return fa(x, 0) + " لیتر";
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+let SNAP = null;
+
+document.querySelectorAll(".tabs button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", "false"));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+    btn.setAttribute("aria-selected", "true");
+    document.getElementById("panel-" + btn.id.slice(4)).classList.add("active");
+  });
+});
+
+function lineChart(history, forecast) {
+  const hv = history.map((p) => p.liters);
+  const fv = forecast.map((p) => p.sensed);
+  const band = forecast.flatMap((p) => [p.low, p.high]);
+  const all = hv.concat(fv, band);
+  const min = Math.min(...all), max = Math.max(...all);
+  const w = 680, h = 230, pad = 28;
+  const n = hv.length + fv.length;
+  const x = (i) => pad + (w - pad * 2) * (i / Math.max(n - 1, 1));
+  const y = (v) => h - pad - (h - pad * 2) * ((v - min) / ((max - min) || 1));
+  const histD = hv.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const futD = fv.map((v, i) => `${i ? "L" : "M"}${x(hv.length + i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  let bandD = "";
+  if (forecast.length) {
+    const top = forecast.map((p, i) => `${i ? "L" : "M"}${x(hv.length + i).toFixed(1)},${y(p.high).toFixed(1)}`).join(" ");
+    const bot = forecast.slice().reverse().map((p, i) => `L${x(hv.length + forecast.length - 1 - i).toFixed(1)},${y(p.low).toFixed(1)}`).join(" ");
+    bandD = `<path d="${top} ${bot} Z" fill="#9a7433" opacity=".18"/>`;
+  }
+  return `<svg viewBox="0 0 ${w} ${h}" class="chart" role="img">
+    <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="#e4dcc8"/>
+    ${bandD}
+    <path d="${histD}" fill="none" stroke="#1b5c38" stroke-width="2.4"/>
+    <path d="${futD}" fill="none" stroke="#9a7433" stroke-width="2.4" stroke-dasharray="5 4"/>
+  </svg>`;
+}
+
+function gantt(batches, rate) {
+  const done = batches.filter((b) => b.finish_h != null);
+  const horizon = Math.max(14 * 10, ...done.map((b) => b.finish_h), 1);
+  return `<div class="gantt">${batches.map((b) => {
+    if (b.start_h == null) return `<div class="grow"><span>${esc(b.name)}</span><em>منتظر مواد</em></div>`;
+    const right = (b.start_h / horizon) * 100;
+    const width = Math.max((b.finish_h - b.start_h) / horizon * 100, 1.4);
+    const color = b.on_time ? "#1e7a46" : "#9d2c2c";
+    const run = b.liters / rate;
+    const impossible = !b.on_time && run > b.due_h;
+    return `<div class="grow"><span>${esc(b.name)}${impossible ? " · تعهد کوتاه‌تر از پر کردن" : ""}</span>
+      <div class="track" title="${esc(b.family)}"><i style="right:${right}%;width:${width}%;background:${color}"></i></div></div>`;
+  }).join("")}</div>`;
+}
+
+function renderHome() {
+  const o = SNAP.overview;
+  const k = o.kpis.map((item) => `<article class="kpi"><em>${esc(item.label)}</em><b>${fa(item.value, item.unit === "درصد" ? 1 : 0)}</b><em>${esc(item.unit)} · ${esc(item.hint)}</em></article>`).join("");
+  const acts = o.actions.map((a) => `<article><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p></article>`).join("");
+  const b = o.compare.baseline, p = o.compare.optimized;
+  document.getElementById("panel-home").innerHTML = `
+    <div class="banner">${esc(SNAP.meta.data_note)}</div>
+    <div class="kpis">${k}</div>
+    <div class="grid2">
+      <section class="card">
+        <h2>روش تاریخ تعهد در برابر پیشنهاد LDPO</h2>
+        <div class="pair">
+          <div class="mini"><em>فقط بر اساس تاریخ</em><b>${pct(b.otif)}</b><span class="sub">به‌موقع · تعویض ${fa(b.change_min,0)} دقیقه · شست‌وشو ${vol(b.wash_l)}</span></div>
+          <div class="mini"><em>پیشنهاد LDPO</em><b>${pct(p.otif)}</b><span class="sub">به‌موقع · تعویض ${fa(p.change_min,0)} دقیقه · شست‌وشو ${vol(p.wash_l)}</span></div>
+        </div>
+      </section>
+      <section class="actions"><h2>امروز چه کار کنیم</h2>${acts}</section>
+    </div>`;
+}
+
+function renderForecast() {
+  const f = SNAP.forecast;
+  const options = f.skus.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join("");
+  document.getElementById("panel-forecast").innerHTML = `
+    <div class="kpis">
+      <article class="kpi"><em>خطای پیش‌بینی کارخانه نمونه</em><b>${pct(f.plant_wape)}</b><em>روش فصل قبل ${pct(f.naive_wape)}</em></article>
+      <article class="kpi"><em>خطای ۸ هفته جلوتر، محیط نمونه</em><b>${pct(f.forward_wape)}</b><em>مقایسه با تقاضای نهفته همان محیط</em></article>
+      <article class="kpi"><em>سری واقعی روانکار EIA</em><b>${pct(f.eia.wape)}</b><em>روش فصل قبل ${pct(f.eia.naive_wape)} · ${esc(f.eia.series_id)}</em></article>
+      <article class="kpi"><em>آخرین ماه EIA</em><b>${fa(f.eia.last,0)}</b><em>${esc(f.eia.unit)} تا ${esc(f.eia.to)}</em></article>
+    </div>
+    <p class="note">${esc(f.sensing_note)} مدل هر قلم در مسابقه انتخاب شده: میانگین فصلی، میانگین متحرک، هولت-وینترز یا درخت گرادیان.</p>
+    <section class="card">
+      <h2>یک قلم را ببینید</h2>
+      <select id="sku-pick">${options}</select>
+      <div id="sku-box"></div>
+    </section>
+    <section class="card" style="margin-top:12px">
+      <h2>سری واقعی ماهانه روانکار آمریکا</h2>
+      <p class="note">${esc(f.eia.source)}. این عدد فروش ایرانول نیست؛ فقط برای سنجیدن مدل روی داده واقعی است. مدل برنده: ${esc(f.eia.winner)}.</p>
+      ${lineChart(f.eia.history.map(p => ({liters:p.value})), f.eia.forecast.map(p => ({sensed:p.value, low:Math.max(0,p.value-p.band), high:p.value+p.band})))}
+    </section>`;
+  const draw = () => {
+    const s = f.skus[Number(document.getElementById("sku-pick").value)];
+    const ch = s.channels.map((c) => `<div class="barline"><span>${esc(c.name)}</span><u><i style="width:${c.share*100}%"></i></u><b>${pct(c.share)}</b></div>`).join("");
+    document.getElementById("sku-box").innerHTML = `
+      <h3>${esc(s.name)}</h3>
+      <p class="note">افق پیش رو ${esc(s.direction)}. مدل برنده: ${esc(s.winner)}. خطای نگهداشت ${pct(s.wape)} در برابر ${pct(s.naive_wape)}.</p>
+      ${lineChart(s.history, s.forecast)}
+      <p class="note">خط سبز تاریخچه است، خط طلایی پیش‌بینی ترکیب‌شده با سفارش باز، و نوار روشن فاصله ۸۰٪ است.</p>
+      <h3>سهم کانال در ۱۲ هفته اخیر</h3>${ch}`;
+  };
+  document.getElementById("sku-pick").addEventListener("change", draw);
+  draw();
+}
+
+function renderPlan() {
+  const blocks = SNAP.schedule.lines.map((ln) => {
+    const row = (title, block) => `<div><h3>${title}</h3><p class="note">تعویض ${fa(block.change_min,0)} دقیقه · شست‌وشو ${vol(block.wash_l)} · به‌موقع ${pct(block.otif)}</p>${gantt(block.batches, ln.rate_lph)}</div>`;
+    return `<section class="card"><h2>${esc(ln.name)}</h2><p class="note">${esc(ln.site)} · ${fa(ln.saved_change_min,0)} دقیقه تعویض کمتر · ${vol(ln.saved_wash_l)} شست‌وشوی کمتر. ${esc(ln.smed.assumption)} حدود ${fa(ln.smed.external_min,0)} دقیقه از تعویض این خط را می‌توان بیرون از توقف آماده کرد.</p><div class="pair">${row("فقط بر اساس تاریخ تعهد", ln.baseline)}${row("پیشنهاد LDPO", ln.optimized)}</div></section>`;
+  }).join("");
+  document.getElementById("panel-plan").innerHTML = `<div class="banner">سبز یعنی پیش از مهلت تمام می‌شود، قرمز یعنی دیر. اگر روی نوار نوشته «تعهد کوتاه‌تر از پر کردن»، خود عملیات از مهلت مشتری بلندتر است و با جابه‌جایی ترتیب حل نمی‌شود.</div><div class="lines">${blocks}</div>`;
+}
+
+function tag(status) {
+  const cls = status === "کافی" || status === "عادی" ? "tag" : status === "راکد" || status === "راکد نسبی" ? "tag idle" : status === "سفارش شود" ? "tag warn" : "tag bad";
+  return `<span class="${cls}">${esc(status)}</span>`;
+}
+
+function renderStock() {
+  const mats = SNAP.inventory.materials.map((m) => `<tr><td>${esc(m.name)}</td><td>${tag(m.status)}</td><td>${fa(m.on_hand,0)} ${esc(m.unit)}</td><td>${fa(m.cover_weeks,1)} هفته</td><td>${fa(m.rop,0)}</td><td>${fa(m.safety,0)}</td><td>${esc(m.abc_xyz)}</td><td>${fa(m.sku_count,0)} قلم</td></tr>`).join("");
+  const fg = SNAP.inventory.finished.map((m) => `<tr><td>${esc(m.name)}</td><td>${tag(m.status)}</td><td>${vol(m.on_hand)}</td><td>${fa(m.cover_days,0)} روز</td><td>${vol(m.horizon_demand)}</td></tr>`).join("");
+  document.getElementById("panel-stock").innerHTML = `
+    <div class="banner">نقطه سفارش = تقاضای زمان تأمین + ذخیره ایمنی با خدمت ۹۵٪. قیمت‌ها در رده‌بندی ABC فقط شاخص ارزش برنامه‌ریزی‌اند، نه نرخ خرید ایرانول. موجودی راکد محصول حدود ${vol(SNAP.inventory.dead_liters)} است و این دوره نباید دوباره تولید شود.</div>
+    <section class="card"><h2>روغن پایه و افزودنی</h2><div style="overflow-x:auto"><table><thead><tr><th>ماده</th><th>وضعیت</th><th>موجودی</th><th>پوشش</th><th>نقطه سفارش</th><th>ذخیره ایمنی</th><th>ABC-XYZ</th><th>وابستگی</th></tr></thead><tbody>${mats}</tbody></table></div></section>
+    <section class="card" style="margin-top:12px"><h2>محصول ساخته‌شده</h2><div style="overflow-x:auto"><table><thead><tr><th>قلم</th><th>وضعیت</th><th>موجودی</th><th>پوشش</th><th>نیاز ده روز</th></tr></thead><tbody>${fg}</tbody></table></div></section>`;
+}
+
+function renderOee() {
+  const cards = SNAP.oee.lines.map((ln) => {
+    const losses = ln.losses.slice(0, 6).map((l) => `<div class="barline"><span>${esc(l.name)}</span><u><i style="width:${Math.max(l.share*100, 2)}%"></i></u><b>${fa(l.minutes,0)} دقیقه</b></div>`).join("");
+    return `<article class="card"><h3>${esc(ln.name)}</h3><p class="kpi" style="padding:0;border:0"><b>${pct(ln.oee)}</b><em>${esc(ln.grade)} · دسترس‌پذیری ${pct(ln.availability)} · عملکرد ${pct(ln.performance)} · کیفیت ${pct(ln.quality)}</em></p><p class="note">بزرگ‌ترین اتلاف: ${esc(ln.top_loss)}</p>${losses}</article>`;
+  }).join("");
+  document.getElementById("panel-oee").innerHTML = `<div class="banner">اثربخشی = دسترس‌پذیری × عملکرد × کیفیت، هم‌سبک ISO 22400. کلاس جهانی متعارف ۸۵٪ است. میانگین این چهار خط ${pct(SNAP.oee.average_oee)} است. توقف‌ها از رخداد نمونه ۲۸ روزه آمده‌اند، نه از historian کارخانه.</div><div class="who">${cards}</div>`;
+}
+
+function renderScene() {
+  const base = SNAP.scenarios[0].otif;
+  const cards = SNAP.scenarios.map((s) => `<article class="card"><h3>${esc(s.name)}</h3><p>${esc(s.question)}</p><b style="color:var(--green);font-size:1.4rem">${pct(s.otif)}</b><p class="note">به‌موقع · معطل ${vol(s.deferred_l)} · تعویض ${fa(s.change_min,0)} دقیقه · شست‌وشو ${vol(s.wash_l)}<br>${esc(s.note)}</p></article>`).join("");
+  document.getElementById("panel-scene").innerHTML = `<div class="banner">هر سناریو همان موتور برنامه را با یک تغییر دوباره حساب می‌کند. مرجع، برنامه پایه با تحویل ${pct(base)} است.</div><div class="who">${cards}</div>`;
+}
+
+function renderTech() {
+  const rows = SNAP.benchmark.map((r) => `<tr><td>${esc(r.capability)}</td><td>${esc(r.ldpo)}</td><td>${esc(r.typical)}</td><td>${esc(r.where)}</td></tr>`).join("");
+  const cards = SNAP.technologies.map((t) => `<article class="tech"><h3>${esc(t.name)}</h3><p>${esc(t.role)}</p><p class="note">چرا اضافه شد: ${esc(t.added_because)}<br>نمونه جهانی: ${esc(t.peers)}<br>شاهد این نسخه: ${esc(t.evidence)}</p></article>`).join("");
+  document.getElementById("panel-tech").innerHTML = `
+    <div class="banner">بنچ‌مارک برای این است که قابلیت نامه با سامانه‌های برنامه‌ریزی و پایش خط مقایسه شود و جای خالی، اگر در این سطح بلوغ جا می‌شد، اضافه شود. «ندارد» را سبز نکرده‌ایم.</div>
+    <section class="card" style="overflow-x:auto"><table><thead><tr><th>قابلیت</th><th>LDPO</th><th>نمونه‌های جهانی</th><th>کجا دیده می‌شود</th></tr></thead><tbody>${rows}</tbody></table></section>
+    <div style="margin-top:12px">${cards}</div>`;
+}
+
+const MARKET = {
+  groups: [
+    { name: "روغن موتور", now: 22, prev: 17, stance: "نیازمند توسعه سهم" },
+    { name: "روغن صنعتی", now: 26, prev: 29, stance: "نیازمند توسعه سهم" },
+    { name: "روغن پایه", now: 39, prev: 36, stance: "جایگاه قدرتمند" },
+    { name: "پارافین و واکس", now: 51, prev: 44, stance: "رهبر بازار چهار شرکت" },
+  ],
+  firms: [
+    { name: "نفت ایرانول", ticker: "شرانل", qty: 36, value: 28, role: "از نظر مقدار فروش داخلی میان چهار شرکت اول است. از نظر ارزش فروش پشت بهران می‌ماند." },
+    { name: "نفت بهران", ticker: "شبهرن", qty: 29, value: 37, role: "رقیب جدی در روغن موتور، روغن صنعتی و شبکه توزیع داخلی." },
+    { name: "نفت سپاهان", ticker: "شسپا", qty: 18, value: 17, role: "رقیب مهم در روغن پایه و بازار صادراتی روانکار." },
+    { name: "نفت پارس", ticker: "شنفت", qty: 17, value: 18, role: "رقیب در روغن موتور، روغن‌های صنعتی و گریس." },
+  ],
+};
+
+function firmBars(firms) {
+  const w = 680, h = 250, padL = 36, padB = 46, padT = 16;
+  const max = 45;
+  const slot = (w - padL - 16) / firms.length;
+  const y = (v) => h - padB - (h - padB - padT) * (v / max);
+  const ticks = [0, 15, 30, 45].map((t) => {
+    const yy = y(t);
+    return `<line x1="${padL}" y1="${yy}" x2="${w - 8}" y2="${yy}" stroke="#e4dcc8"/>
+      <text x="${padL - 6}" y="${yy + 4}" text-anchor="end" class="ax">${fa(t, 0)}</text>`;
+  }).join("");
+  const bars = firms.map((f, i) => {
+    const x = padL + i * slot + slot * 0.22;
+    const bw = 18;
+    return `<rect x="${x}" y="${y(f.qty)}" width="${bw}" height="${(h - padB) - y(f.qty)}" fill="#1b5c38" rx="3"/>
+      <rect x="${x + bw + 6}" y="${y(f.value)}" width="${bw}" height="${(h - padB) - y(f.value)}" fill="#9a7433" rx="3"/>
+      <text x="${x + bw + 3}" y="${h - 22}" text-anchor="middle" class="ax">${esc(f.name)}</text>
+      <text x="${x + bw + 3}" y="${h - 8}" text-anchor="middle" class="ax">${esc(f.ticker)}</text>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" class="chart" role="img">${ticks}${bars}</svg>`;
+}
+
+function qtag(v) {
+  if (v === "بسیار قوی") return `<span class="tag">${esc(v)}</span>`;
+  if (v === "قوی") return `<span class="tag">${esc(v)}</span>`;
+  if (v === "متوسط") return `<span class="tag warn">${esc(v)}</span>`;
+  if (v === "دارای محصول") return `<span class="tag idle">${esc(v)}</span>`;
+  return `<span class="tag warn">${esc(v)}</span>`;
+}
+
+function marketShareHtml() {
+  const rows = MARKET.groups.map((g) => `
+    <div class="mrow" data-group="${esc(g.name)}">
+      <span>${esc(g.name)}</span>
+      <div class="mtrack" title="سهم ایرانول ${fa(g.now, 0)}٪ از بازار داخلی چهار تولیدکننده">
+        <i style="width:${g.now}%;background:#1b5c38"></i>
+        <i style="width:${100 - g.now}%;background:#c4b48a"></i>
+      </div>
+      <b>${fa(g.now, 0)}٪</b>
+    </div>`).join("");
+  const trend = MARKET.groups.map((g) => {
+    const d = g.now - g.prev;
+    const cls = d > 0 ? "up" : "down";
+    const sign = d > 0 ? "+" : "";
+    return `<tr><td>${esc(g.name)}</td><td>${fa(g.prev, 0)}٪</td><td>${fa(g.now, 0)}٪</td><td class="delta ${cls}">${sign}${fa(d, 0)} واحد</td><td>${esc(g.stance)}</td></tr>`;
+  }).join("");
+  const firms = MARKET.firms.map((f) => `<tr><td>${esc(f.name)}</td><td>${esc(f.ticker)}</td><td>${fa(f.qty, 0)}٪</td><td>${fa(f.value, 0)}٪</td></tr>`).join("");
+  const rivals = MARKET.firms.filter((f) => f.ticker !== "شرانل").map((f) => `<article><h3>${esc(f.name)}</h3><p class="note">نماد ${esc(f.ticker)}</p><p>${esc(f.role)}</p></article>`).join("");
+  return `
+    <div class="banner">این درصدها سهم از بازار داخلی چهار تولیدکننده اصلی است: ایرانول، بهران، سپاهان و پارس. کل بازار ایران، شامل بلندینگ‌های کوچک و واردکننده، در این گزارش جدا نشده است. برای گریس سهم تفکیکی قابل اتکایی در همین استخراج نیست.</div>
+    <div class="spot" id="market-spot"></div>
+    <div class="grid2" style="margin-top:12px">
+      <section class="card">
+        <h2>سهم ایرانول به تفکیک محصول</h2>
+        <p class="note">نوار سبز سهم ایرانول و نوار روشن سهم سه رقیب است. ۹ ماهه ۱۴۰۴. محور تا ۱۰۰٪ بازار همان چهار شرکت است.</p>
+        <p class="note"><i style="display:inline-block;width:10px;height:10px;background:#1b5c38;border-radius:2px"></i> ایرانول · <i style="display:inline-block;width:10px;height:10px;background:#c4b48a;border-radius:2px"></i> سه رقیب</p>
+        ${rows}
+        <p class="note">پارافین و واکس تنها گروهی است که ایرانول در آن از نصف بازار چهار شرکت گذشته. روغن پایه نزدیک همان جایگاه است. روغن موتور و صنعتی هنوز جا برای گرفتن سهم دارند.</p>
+      </section>
+      <section class="card">
+        <h2>مقدار فروش در برابر ارزش فروش</h2>
+        <p class="note">سهم از فروش داخلی چهار شرکت. ستون سبز مقدار است و ستون طلایی ارزش.</p>
+        ${firmBars(MARKET.firms)}
+        <div style="overflow-x:auto"><table><thead><tr><th>شرکت</th><th>نماد</th><th>مقدار</th><th>ارزش</th></tr></thead><tbody>${firms}</tbody></table></div>
+        <p class="note">ایرانول از نظر حجم اول است و بهران از نظر ارزش. یعنی سبد ایرانول حجیم‌تر و سبد بهران، در این دوره، گران‌تر فروخته شده است.</p>
+      </section>
+    </div>
+    <section class="card" style="margin-top:12px">
+      <h2>تغییر سهم ایرانول نسبت به ۹ ماهه ۱۴۰۳</h2>
+      <div style="overflow-x:auto"><table><thead><tr><th>محصول</th><th>۹ ماهه ۱۴۰۳</th><th>۹ ماهه ۱۴۰۴</th><th>تغییر</th><th>خوانش</th></tr></thead><tbody>${trend}</tbody></table></div>
+    </section>
+    <h2>سه رقیب اصلی</h2>
+    <div class="who">${rivals}</div>
+    <p class="note">منبع درصدها: گزارش تفسیری مدیریت نفت ایرانول، ۹ ماهه ۱۴۰۴. این تب خوراک زنده بورس نیست؛ هر چند ثانیه یکی از چهار گروه را جلو می‌آورد تا همان گزارش، لحظه به لحظه خوانده شود.
+      <a href="https://www.scribd.com/document/1028085678/%DA%AF%D8%B2%D8%A7%D8%B1%D8%B4-%D8%AA%D9%81%D8%B3%DB%8C%D8%B1%DB%8C-14040930-%D9%86%D9%81%D8%AA-%D8%A7%DB%8C%D8%B1%D8%A7%D9%86%D9%88%D9%84">گزارش تفسیری مدیریت</a>
+      · <a href="https://www.mordorintelligence.com/industry-reports/iran-automotive-lubricants-market">بازار روانکار خودرویی ایران</a>
+      · <a href="https://mizeenergy.ir/%D8%B9%D9%85%D9%84%DA%A9%D8%B1%D8%AF-%D8%B3%D9%87%D9%85%D8%A7%D9%87%D9%87-%D8%B4%D8%B1%DA%A9%D8%AA%D9%87%D8%A7%DB%8C-%D8%B1%D9%88%D8%A7%D9%86%DA%A9%D8%A7%D8%B1%D8%9B-%D8%AA%D8%AB/">مقایسه عملکرد شرکت‌های روانکار</a>
+    </p>`;
+}
+
+function marketMatrixHtml() {
+  const basket = [
+    ["روغن موتور بنزینی", "قوی", "بسیار قوی", "قوی", "قوی"],
+    ["روغن موتور دیزلی", "قوی", "بسیار قوی", "قوی", "قوی"],
+    ["روغن صنعتی", "قوی", "بسیار قوی", "قوی", "قوی"],
+    ["روغن پایه", "بسیار قوی", "قوی", "بسیار قوی", "قوی"],
+    ["پارافین و واکس", "بسیار قوی", "متوسط", "قوی", "قوی"],
+    ["گریس", "دارای محصول", "دارای محصول", "دارای محصول", "دارای محصول"],
+    ["روغن‌های فرآیندی", "بسیار قوی", "دارای محصول", "بسیار قوی", "قوی"],
+    ["ضدیخ", "دارای محصول", "دارای محصول", "دارای محصول", "دارای محصول"],
+  ];
+  const basketRows = basket.map((r) => `<tr><td>${esc(r[0])}</td><td class="me">${qtag(r[1])}</td><td>${qtag(r[2])}</td><td>${qtag(r[3])}</td><td>${qtag(r[4])}</td></tr>`).join("");
+  const proof = ["قیمت محصولات", "استاندارد API", "استاندارد ACEA", "تأییدیه OEM", "کیفیت روغن پایه", "پایداری حرارتی", "مقاومت در برابر اکسیداسیون"];
+  const proofWord = {
+    "قیمت محصولات": "نیازمند استعلام",
+    "استاندارد API": "بررسی دیتاشیت",
+    "استاندارد ACEA": "بررسی دیتاشیت",
+    "تأییدیه OEM": "بررسی محصول",
+    "کیفیت روغن پایه": "نیازمند آزمون",
+    "پایداری حرارتی": "آزمون مقایسه‌ای",
+    "مقاومت در برابر اکسیداسیون": "آزمون مقایسه‌ای",
+  };
+  const proofRows = proof.map((name) => {
+    const cell = qtag(proofWord[name]);
+    return `<tr><td>${esc(name)}</td><td class="me">${cell}</td><td>${cell}</td><td>${cell}</td><td>${cell}</td></tr>`;
+  }).join("");
+  const volMax = 40;
+  const vol = MARKET.firms.map((f) => {
+    const short = f.name.replace("نفت ", "");
+    return `<div class="barline"><span>${esc(short)}</span><u><i style="width:${(f.qty / volMax) * 100}%"></i></u><b>${fa(f.qty, 0)}٪</b></div>`;
+  }).join("");
+  const money = MARKET.firms.map((f) => `<tr><td>${esc(f.name.replace("نفت ", ""))}</td><td>${fa(f.qty, 0)}٪</td><td>${fa(f.value, 0)}٪</td></tr>`).join("");
+  const move = MARKET.groups.map((g) => {
+    const d = g.now - g.prev;
+    const sign = d > 0 ? "+" : "";
+    const cls = d > 0 ? "up" : "down";
+    const short = g.name === "روغن موتور" ? "موتوری" : g.name === "روغن صنعتی" ? "صنعتی" : g.name === "روغن پایه" ? "روغن پایه" : "پارافین و واکس";
+    return { row: `<tr><td>${esc(g.name)}</td><td>${fa(g.prev, 0)}٪</td><td>${fa(g.now, 0)}٪</td><td class="delta ${cls}">${sign}${fa(d, 0)} واحد</td></tr>`, bar: `<div class="mrow"><span>${esc(short)}</span><div class="mtrack"><i style="width:${g.now}%;background:#1b5c38"></i><i style="width:${100 - g.now}%;background:#c4b48a"></i></div><b>${fa(g.now, 0)}٪</b></div>` };
+  });
+  const chances = [
+    ["توسعه روغن موتورهای ممتاز", "بسیار بالا", "۱"],
+    ["توسعه روانکارهای صنعتی تخصصی", "بسیار بالا", "۲"],
+    ["افزایش ارزش افزوده روغن پایه", "بالا", "۳"],
+    ["توسعه گریس‌های تخصصی", "بالا", "۴"],
+    ["توسعه بازار صادراتی پارافین", "بالا", "۵"],
+    ["توسعه محصولات ویژه صنایع گاز و پتروشیمی", "بسیار بالا", "۶"],
+    ["بهبود شبکه توزیع و فروش هوشمند", "بالا", "۷"],
+  ].map((c) => `<tr><td>${esc(c[0])}</td><td>${c[1] === "بسیار بالا" ? `<span class="tag">${esc(c[1])}</span>` : `<span class="tag warn">${esc(c[1])}</span>`}</td><td>${esc(c[2])}</td></tr>`).join("");
+  const ideas = [
+    "پیش‌بینی سهم بازار ایرانول در هر گروه محصول.",
+    "پایش قیمت محصولات رقبا و تحلیل فاصله قیمتی.",
+    "شناسایی محصولات دارای حاشیه سود پایین.",
+    "تحلیل رفتار مشتریان صنعتی و توزیع‌کنندگان.",
+    "پیش‌بینی تقاضای روغن موتور، صنعتی و روغن پایه.",
+    "پیشنهاد ترکیب تولید و فروش با توجه به سودآوری.",
+    "تحلیل سناریوی تغییر قیمت و اثر آن بر سهم بازار.",
+  ].map((t) => `<li>${esc(t)}</li>`).join("");
+  return `
+    <div class="banner">هدف این ماتریس، جایگاه ایرانول در برابر بهران، سپاهان و پارس، قوت و ضعف هر گروه محصول، و فرصت افزایش سهم است. مبنای عددی، ۹ ماهه ۱۴۰۴ و فروش داخلی همان چهار تولیدکننده است. برچسب‌های کیفی ابزار غربالگری‌اند و رتبه قطعی کیفیت فنی نیستند.</div>
+    <section class="card">
+      <h2>تصویر کلی رقابت چهار شرکت</h2>
+      <p class="note">مقایسه سهم مقداری بازار داخلی. محور نمودار تا ۴۰٪ کشیده شده تا اختلاف دیده شود. عدد کنار هر نوار، درصد از مجموع فروش مقداری چهار تولیدکننده در ۹ ماهه ۱۴۰۴ است.</p>
+      ${vol}
+      <div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>شرکت</th><th>سهم مقداری</th><th>سهم ریالی</th></tr></thead><tbody>${money}</tbody></table></div>
+      <p>ایرانول از نظر حجم فروش در جایگاه اول است، اما سهم ریالی‌اش از بهران کمتر است. این فاصله یعنی ترکیب سبد، قیمت فروش و ارزش افزوده برای ایرانول موضوع تصمیم است، نه فقط لیتر بیشتر.</p>
+    </section>
+    <section class="card" style="margin-top:12px">
+      <h2>ماتریس سبد محصول</h2>
+      <p class="note">ارزیابی تنوع و حوزه فعالیت گزارش‌شده است. برای برتری واقعی هر ردیف، ظرفیت، فروش تفکیکی، مشخصات فنی و سهم همان محصول لازم است. «دارای محصول» یعنی حضور در سبد، بدون سهم اندازه‌گیری‌شده.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>گروه محصول</th><th>ایرانول</th><th>بهران</th><th>سپاهان</th><th>پارس</th></tr></thead><tbody>${basketRows}</tbody></table></div>
+    </section>
+    <h2>خوانش رقابتی هر شرکت</h2>
+    <div class="who">
+      <article>
+        <h3>نفت ایرانول</h3>
+        <p class="note">نماد شرانل · رهبر حجم فروش چهار شرکت</p>
+        <p>نقطه قوت در تنوع، روغن پایه، پارافین و واکس، و روغن‌های فرآیندی است. فرصت، روغن موتور با ارزش افزوده بالاتر و روانکار صنعتی تخصصی است. چالش، فاصله سهم ریالی با سهم مقداری است. جهت پیشنهادی، حرکت از رقابت حجمی به رقابت مبتنی بر ارزش افزوده است.</p>
+      </article>
+      <article>
+        <h3>نفت بهران</h3>
+        <p class="note">نماد شبهرن · رقیب اصلی در ارزش فروش</p>
+        <p>جایگاه تجاری‌اش در روانکار موتوری و صنعتی جدی است. فرصت ایرانول در محصول تخصصی و بالا بردن ارزش سبد فروش است. مقایسه قیمت، حاشیه سود و هزینه شبکه توزیع هنوز با عدد این گزارش بسته نشده است.</p>
+      </article>
+      <article>
+        <h3>نفت سپاهان</h3>
+        <p class="note">نماد شسپا · رقیب مهم روغن پایه</p>
+        <p>ظرفیت روغن پایه و جهت صادراتی، محور مقایسه با ایرانول است. فرصت ایرانول، بهتر کردن ترکیب فروش داخلی و صادراتِ محصول با ارزش افزوده بیشتر است. هزینه تولید، کیفیت روغن پایه و پایداری تأمین باید جدا سنجیده شود.</p>
+      </article>
+      <article>
+        <h3>نفت پارس</h3>
+        <p class="note">نماد شنفت · رقیب محصولات تخصصی</p>
+        <p>تنوع روغن صنعتی، موتور، دنده و گریس در سبد پارس دیده می‌شود. فرصت ایرانول، گریس تخصصی و روغن کاربردی صنایع سنگین است. سهم بازار صنعتی و رفتار محصول در شرایط عملیاتی در این استخراج جدا نشده است.</p>
+      </article>
+    </div>
+    <section class="card">
+      <h2>قیمت، کیفیت و استاندارد فنی</h2>
+      <p class="note">این جدول امتیاز نیست. خانه‌ها کار باقی‌مانده را می‌گویند. درج API یا ACEA در کاتالوگ، به‌تنهایی تأییدیه رسمی برای همه محصولات یک شرکت نیست. مقایسه باید روی دیتاشیت هم‌رده، گرید یکسان و بسته افزودنی مشابه باشد.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>شاخص</th><th>ایرانول</th><th>بهران</th><th>سپاهان</th><th>پارس</th></tr></thead><tbody>${proofRows}</tbody></table></div>
+    </section>
+    <section class="card" style="margin-top:12px">
+      <h2>سهم ایرانول در چهار گروه، و تغییر نسبت به پارسال</h2>
+      <p class="note">درصد از بازار داخلی چهار تولیدکننده. نوار روشن، سهم سه رقیب در ۹ ماهه ۱۴۰۴ است.</p>
+      ${move.map((m) => m.bar).join("")}
+      <div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>محصول</th><th>۹ ماهه ۱۴۰۳</th><th>۹ ماهه ۱۴۰۴</th><th>تغییر</th></tr></thead><tbody>${move.map((m) => m.row).join("")}</tbody></table></div>
+      <div class="actions" style="margin-top:8px">
+        <article><h3>روغن صنعتی</h3><p>سهم سه واحد کم شده است. علت را باید از قیمت، کیفیت، کانال فروش و حرکت رقبا درآورد؛ این گزارش خودش علت را جدا نکرده است.</p></article>
+        <article><h3>روغن موتور</h3><p>رشد پنج واحدی نشان می‌دهد جا برای ادامه توسعه بازار هست. حجم بیشتر، اگر ارزش سبد را بالا نبرد، فاصله ریالی با بهران را پر نمی‌کند.</p></article>
+        <article><h3>پارافین و واکس</h3><p>رشد هفت واحدی و عبور از نصف بازار چهار شرکت، مزیت فعلی ایرانول در این گروه است.</p></article>
+      </div>
+    </section>
+    <section class="card" style="margin-top:12px">
+      <h2>فرصت‌های پیشنهادی برای تصمیم مدیریت</h2>
+      <p class="note">اولویت‌ها پیشنهاد تحلیلی همین ماتریس‌اند، نه برنامه مصوب هیئت‌مدیره و نه صرفه‌جویی اندازه‌گیری‌شده.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>فرصت</th><th>جذابیت</th><th>اولویت پیشنهادی</th></tr></thead><tbody>${chances}</tbody></table></div>
+    </section>
+    <h2>جایگاه پیشنهادی در هر گروه</h2>
+    <div class="stance">
+      <article><b>حفظ رهبری</b>پارافین و واکس<p class="note">دفاع از سهم بازاری که از نصف چهار شرکت گذشته است.</p></article>
+      <article><b>ارتقای ارزش افزوده</b>روغن پایه<p class="note">جایگاه قدرتمند حجمی را به سبد گران‌تر وصل کردن.</p></article>
+      <article><b>بازپس‌گیری سهم</b>روغن صنعتی<p class="note">اول علت افت سه واحدی، بعد هدف‌گیری سهم.</p></article>
+      <article><b>رشد بازار</b>روغن موتور<p class="note">توسعه برند و فروش، با گرایش به گرید با ارزش بالاتر.</p></article>
+    </div>
+    <section class="card">
+      <h2>پیشنهاد بعدی: هوش رقابتی و بهینه‌سازی بازار</h2>
+      <p>کنار توسعه محصول، یک لایه تصمیم برای رقابت پیشنهاد می‌شود. نسخه فعلی همین داشبورد، پیش‌بینی تقاضای خط پرکن و چیدمان تولید را حساب می‌کند. پایش قیمت رقبا و پیش‌بینی سهم بازار در این نسخه ساخته نشده است.</p>
+      <ol>${ideas}</ol>
+      <p class="note">خروجی مورد نظر، یک صفحه تصمیم برای مدیرعامل، بازرگانی، فروش و برنامه‌ریزی تولید است. نمونه جهانی این جنس بینش بازار، گزارش‌های سوخت و پالایش مانند <a href="https://www.spglobal.com/energy/en/products-solutions/fuels-refined-products/fuels-refining-market-insights">S&amp;P Global</a> است؛ آن لینک منبع درصدهای ایرانول نیست.</p>
+    </section>
+    <p class="note">منابع: <a href="https://www.scribd.com/document/1028085678/%DA%AF%D8%B2%D8%A7%D8%B1%D8%B4-%D8%AA%D9%81%D8%B3%DB%8C%D8%B1%DB%8C-14040930-%D9%86%D9%81%D8%AA-%D8%A7%DB%8C%D8%B1%D8%A7%D9%86%D9%88%D9%84">گزارش تفسیری مدیریت، ۹ ماهه ۱۴۰۴</a> برای ارقام فروش.
+      ساختار صنعت: <a href="https://shmi.ir/%D8%A8%D8%B1%D8%B1%D8%B3%DB%8C-%D8%A2%D8%AE%D8%B1%DB%8C%D9%86-%D9%88%D8%B6%D8%B9-%D8%B5%D9%86%D8%B9%D8%AA-%D8%B1%D9%88%D8%A7%D9%86%DA%A9%D8%A7%D8%B1/">تحلیل صنعت روانکار</a>.
+      یادداشت قدیمی ظرفیت سپاهان، نه سهم ۱۴۰۴: <a href="https://www.tsepress.com/wp-content/uploads/2019/05/%DA%AF%D8%B2%D8%A7%D8%B1%D8%B4-%D9%87%D9%81%D8%AA%DA%AF%DB%8C-980301.pdf#page=13">گزارش هفتگی ۹۸</a>.
+      فهرست محصول: <a href="https://noorisanat.com/brands/%D8%A8%D9%87%D8%B1%D8%A7%D9%86">بهران</a>،
+      <a href="https://noorisanat.com/brands/%D8%B3%D9%BE%D8%A7%D9%87%D8%A7%D9%86">سپاهان</a>،
+      <a href="https://noorisanat.com/brands/%D9%BE%D8%A7%D8%B1%D8%B3">پارس</a>.
+      سهم تفکیکی رقبا در هر گروه، قیمت هم‌گرید و حاشیه سود محصولی در این منابع کامل نیست.</p>`;
+}
+
+const DRIVERS = [
+  { lane: "volume", title: "ناوگان سواری و عمر خودرو", text: "مطالعات بازار، سواری را بزرگ‌ترین مصرف‌کننده روانکار خودرویی ایران می‌دانند و مصرف بالای ایران را به اندازه ناوگان و بالاتر رفتن سن خودرو وصل می‌کنند. خودروی مسن‌تر، سرویس و تعویض روغن بیشتری می‌خواهد.", source: "Mordor Intelligence", url: "https://www.mordorintelligence.com/industry-reports/iran-automotive-lubricants-market", more: [{ source: "Mordor، خاورمیانه", url: "https://www.mordorintelligence.com/industry-reports/middle-east-automotive-lubricants-market" }] },
+  { lane: "volume", title: "روغن موتور و فاصله تعویض", text: "در همان مطالعات، روغن موتور به‌خاطر حجم بالا و فاصله تعویض کوتاه‌تر، بزرگ‌ترین گروه روانکار خودرویی است. در سال ۲۰۲۰ حدود ۹۳ درصد روانکار خودرویی ایران روغن موتور بوده است. این عدد فروش ایرانول نیست.", source: "Mordor، روغن موتور خودرویی ایران", url: "https://www.mordorintelligence.com/industry-reports/iran-automotive-engine-oils-market" },
+  { lane: "volume", title: "موج سفر تابستان و نوروز", text: "اتوسرویس و بنکدار در نیمه دوم مرداد و نیمه دوم بهمن و اسفند خرید را بالا می‌برند تا تعویض روغن سفرهای تابستانی و نوروزی را پوشش دهند. پس تقاضا در سال یکنواخت نیست.", source: "اسب بخار", url: "https://asbe-bokhar.com/article/news/%D8%B2%D9%86%DA%AF-%D8%AE%D8%B7%D8%B1-%D8%AA%D9%88%D9%84%DB%8C%D8%AF%DA%A9%D9%86%D9%86%D8%AF%DA%AF%D8%A7%D9%86-%D8%A8%D8%AE%D8%B4-%D8%AE%D8%B5%D9%88%D8%B5%DB%8C-%D8%B1%D9%88%D8%BA%D9%86-%D9%85%D9%88/" },
+  { lane: "volume", title: "فعالیت صنعتی و پروژه‌ها", text: "برای روغن صنعتی و ماشین‌آلات، گزارش‌های بازار رشد پتروشیمی، ساخت و پروژه‌های زیرساخت را محرک تقاضا نوشته‌اند. این عامل را نباید با سهم روغن موتور قاطی کرد.", source: "Market Report Analytics", url: "https://www.marketreportanalytics.com/reports/iran-automotive-lubricants-industry-102595" },
+  { lane: "volume", title: "تغییر فناوری", text: "خود ایرانول در گزارش تفسیری سال ۱۴۰۱ نوشته اگر فناوری صنایع عوض شود، تقاضا برای برخی روانکارها می‌تواند کم شود. گذار به خودروی برقی در ایران هنوز کوچک توصیف شده و اثرش بلندمدت است، نه توضیح سهم ۹ ماهه ۱۴۰۴.", source: "گزارش تفسیری ایرانول، سال ۱۴۰۱", url: "https://iranol.ir/upload/upload/1687717750.pdf", more: [{ source: "Market Report Analytics", url: "https://www.marketreportanalytics.com/reports/iran-automotive-lubricants-industry-102595" }] },
+  { lane: "brand", title: "کیفیت روغن در اتوسرویس", text: "در یک دلفی فازی با ۳۶ متصدی اتوسرویس در ایران (۱۴۰۲)، کیفیت روغن موتور مهم‌ترین عامل معرفی برند بوده است. نمونه کوچک است و نظر تعمیرکار را می‌سنجد، نه لیتر فروش کل کشور را.", source: "Automotive Science and Engineering", url: "https://cmi.iust.ac.ir/ijae/article-1-648-en.pdf" },
+  { lane: "brand", title: "تطابق با مشخصات خودرو", text: "در همان مطالعه، تطابق روغن با مشخصات فنی خودرو رتبه دوم را داشته است. دفترچه خودرو و گرید درست، پیش از تخفیف و هدیه، در معرفی برند اثر داشته‌اند.", source: "Automotive Science and Engineering", url: "https://cmi.iust.ac.ir/ijae/article-1-648-en.pdf" },
+  { lane: "brand", title: "تحویل به‌موقع سفارش", text: "رتبه سوم همان مطالعه، رساندن به‌موقع سفارش کارخانه به اتوسرویس است و از کمیسیون و هدیه بالاتر نشسته. فروش به عامل، اگر در قفسه نباشد، فروش به راننده نیست.", source: "Automotive Science and Engineering", url: "https://cmi.iust.ac.ir/ijae/article-1-648-en.pdf" },
+  { lane: "brand", title: "توصیه، اصالت، قیمت و موجودی", text: "خریدار عادی کیفیت را پای قفسه نمی‌سنجد. تجربه قبلی، شهرت برند، قیمت، اصالت کالا، توصیه تعمیرکار و موجود بودن محصول، نشانه‌های تصمیم می‌شوند. فروش به شبکه عامل با فروش نهایی به مصرف‌کننده یکی نیست.", source: "یادداشت مهران", url: "https://mrmehran.com/note-autoservice-motor-oil-brand/" },
+  { lane: "money", title: "قیمت دستوری روغن موتور", text: "روغن موتور بنزینی و دیزلی فروش داخل را سازمان حمایت نرخ‌گذاری می‌کند و ایرانول بالاتر از نرخ مصوب نمی‌فروشد. بقیه محصولات با کمیته فروش، بورس کالا یا قیمت جهانی تعیین می‌شوند. تورم هزینه، در برابر قیمت داخلی کنترل‌شده، در گزارش خود شرکت ریسک متوسط آمده است.", source: "انیگما، خوانش صورت‌های شرانل", url: "https://enigma.ir/blog/sheranol-fundamental-analysis/", more: [{ source: "گزارش تفسیری ایرانول، سال ۱۴۰۱", url: "https://iranol.ir/upload/upload/1687717750.pdf" }] },
+  { lane: "money", title: "نفت، لوب‌کات و اسپرد", text: "ایرانول نوسان قیمت جهانی نفت را عامل نرخ صادرات و نرخ خوراک لوب‌کات نوشته است. بیش از ۹۰ درصد بهای تمام‌شده این صنعت مواد مستقیم است و فاصله قیمت محصول با لوب‌کات، سود را جابه‌جا می‌کند. نرخ لوب‌کات به نفت کوره پرگوگرد و دلار سامانه گره خورده است.", source: "گزارش تفسیری ایرانول، سال ۱۴۰۱", url: "https://iranol.ir/upload/upload/1687717750.pdf", more: [{ source: "دنیای اقتصاد، ۱۹ شهریور ۱۴۰۲", url: "https://donya-e-eqtesad.com/%D8%A8%D8%AE%D8%B4-%DA%A9%D8%AF%D8%A7%D9%84-107/4000529-%D8%AB%D8%A8%D8%A7%D8%AA-%D8%AD%D8%A7%D8%B4%DB%8C%D9%87-%D8%B3%D9%88%D8%AF-%D8%B1%D9%88%D8%A7%D9%86%DA%A9%D8%A7%D8%B1%D9%87%D8%A7" }, { source: "صدای بورس", url: "https://www.sedayebourse.ir/news/431171/%D8%B3%D9%88%D8%AF%D8%A2%D9%88%D8%B1%DB%8C-%D8%B1%D9%88%D8%A7%D9%86%DA%A9%D8%A7%D8%B1%D9%87%D8%A7-%D8%AF%D8%B1-%DA%AF%D8%B1%D9%88-%D8%A2%D9%82%D8%A7%DB%8C-%D8%AF%D9%84%D8%A7%D8%B1" }] },
+  { lane: "money", title: "نرخ ارز", text: "در گزارش ایرانول، ارز هم مبلغ فروش صادراتی را عوض می‌کند و هم هزینه افزودنی وارداتی را. وقتی دلار در سال‌های ۹۴ و ۹۵ آرام بود، صادرات کم‌جذاب شد و رقابت داخلی با تخفیف و فروش نسیه شدیدتر شد.", source: "گزارش تفسیری ایرانول، سال ۱۴۰۱", url: "https://iranol.ir/upload/upload/1687717750.pdf", more: [{ source: "هوشمند نیوز", url: "https://shmi.ir/%D8%A8%D8%B1%D8%B1%D8%B3%DB%8C-%D8%A2%D8%AE%D8%B1%DB%8C%D9%86-%D9%88%D8%B6%D8%B9-%D8%B5%D9%86%D8%B9%D8%AA-%D8%B1%D9%88%D8%A7%D9%86%DA%A9%D8%A7%D8%B1/" }] },
+  { lane: "money", title: "افزودنی وارداتی", text: "ایرانول ریسک تأمین افزودنی وارداتی را در شرایط تحریم بالا ارزیابی کرده است. کیفیت افزودنی، کیفیت روغن موتور نهایی را تعیین می‌کند. یک گزارش، روغن موتور بهران را به‌خاطر افزودنی وارداتی ۱۵ تا ۲۰ درصد گران‌تر از بقیه توصیف کرده؛ این ادعا را باید با فاکتور هم‌گرید سنجید.", source: "گزارش تفسیری ایرانول، سال ۱۴۰۱", url: "https://iranol.ir/upload/upload/1687717750.pdf", more: [{ source: "دنیای اقتصاد", url: "https://donya-e-eqtesad.com/%D8%A8%D8%AE%D8%B4-%DA%A9%D8%AF%D8%A7%D9%84-107/4043607-%D8%B1%D8%A7%D8%B2-%D8%AA%D8%AF%D8%A7%D9%88%D9%85-%D8%B3%D9%88%D8%AF%D8%A2%D9%88%D8%B1%DB%8C-%D8%B1%D9%88%D8%A7%D9%86%DA%A9%D8%A7%D8%B1%D9%87%D8%A7" }] },
+  { lane: "money", title: "رقابت داخلی و بلندینگ کوچک", text: "ایرانول ورود برند خارجی یا زیاد شدن واحدهای کوچک بلندینگ را ریسک تجاری بازار داخلی نوشته و تنوع گرید خودش را نقطه اتکای این ریسک دانسته است. چهار شرکت بورسی، در گزارش ۱۹ شهریور ۱۴۰۲، همه روغن پایه و حدود ۶۰ درصد روغن نهایی کشور را می‌سازند؛ پس بقیه بازار نهایی بیرون از سهم چهار شرکت است.", source: "گزارش تفسیری ایرانول، سال ۱۴۰۱", url: "https://iranol.ir/upload/upload/1687717750.pdf", more: [{ source: "دنیای اقتصاد، ۱۹ شهریور ۱۴۰۲", url: "https://donya-e-eqtesad.com/%D8%A8%D8%AE%D8%B4-%DA%A9%D8%AF%D8%A7%D9%84-107/4000529-%D8%AB%D8%A8%D8%A7%D8%AA-%D8%AD%D8%A7%D8%B4%DB%8C%D9%87-%D8%B3%D9%88%D8%AF-%D8%B1%D9%88%D8%A7%D9%86%DA%A9%D8%A7%D8%B1%D9%87%D8%A7" }] },
+  { lane: "money", title: "روغن پایه روسیه و آسیای میانه", text: "خود شرکت، عرضه حجیم و ناگهانی روغن پایه از آسیای میانه و روسیه در برخی فصل‌ها را عامل مهم صادرات نوشته است. ایران هم روغن پایه گروه ۱ می‌سازد، در حالی که تقاضای جهانی به گروه ۲ و ۳ متمایل شده است.", source: "گزارش تفسیری ایرانول، سال ۱۴۰۱", url: "https://iranol.ir/upload/upload/1687717750.pdf", more: [{ source: "هوشمند نیوز", url: "https://shmi.ir/%D8%A8%D8%B1%D8%B1%D8%B3%DB%8C-%D8%A2%D8%AE%D8%B1%DB%8C%D9%86-%D9%88%D8%B6%D8%B9-%D8%B5%D9%86%D8%B9%D8%AA-%D8%B1%D9%88%D8%A7%D9%86%DA%A9%D8%A7%D8%B1/" }] },
+  { lane: "money", title: "گلوگاه جانبی و حمل", text: "در گفت‌وگویی در ۱۳ آبان ۱۴۰۵، پر شدن مخزن روغن فرآیندی وقتی صادراتش به‌صرفه نیست، پالایش لوب‌کات و در نتیجه تولید روغن را کند کرده است. هزینه ریسک حمل دریایی هم در همان گفت‌وگو تا حدود ۴۰ درصد قیمت ماده صادراتی گفته شده. این مکانیسم یک مصاحبه است، نه آمار تولید ایرانول.", source: "اتومبیل فارسی", url: "https://www.automobilefarsi.com/interview/government-price-controls-remain-at-the-root-of-engine-oil-shortages14050813" },
+];
+
+function marketDriversHtml() {
+  const card = (d, i) => {
+    const links = [{ source: d.source, url: d.url }].concat(d.more || []);
+    const cites = links.map((l) => `<a href="${esc(l.url)}">${esc(l.source)}</a>`).join(" · ");
+    return `<article class="drv ${d.lane === "money" ? "money" : d.lane === "brand" ? "brand" : ""}" data-driver="${i}"><h3>${esc(d.title)}</h3><p>${esc(d.text)}</p><p class="note">${cites}</p></article>`;
+  };
+  const lane = (name) => DRIVERS.map((d, i) => d.lane === name ? card(d, i) : "").join("");
+  return `
+    <div class="banner">این عوامل از گزارش خود ایرانول، یک مطالعه اتوسرویس، و گزارش‌های صنعت استخراج شده‌اند. هیچ ضریب و هیچ درصد تازه‌ای برای اثر هر عامل ساخته نشده است. برآورد لیتر بازار خودرویی هم فروش ایرانول نیست و با سهم چهار تولیدکننده در زیرتب سهم بازار جمع نمی‌شود.</div>
+    <div class="spot" id="driver-spot"></div>
+    <p class="note" style="margin-top:10px">نوار سبز حجم تقاضا است، نوار خاکستری انتخاب برند در نقطه سرویس، و نوار طلایی مبلغ فروش و توان عرضه.</p>
+    <h2>حجم تقاضا</h2>
+    <div class="who">${lane("volume")}</div>
+    <h2>انتخاب برند در اتوسرویس</h2>
+    <div class="who">${lane("brand")}</div>
+    <h2>مبلغ فروش و توان عرضه</h2>
+    <div class="who">${lane("money")}</div>
+    <section class="card">
+      <h2>این عوامل با برنامه پرکن چه نسبتی دارند</h2>
+      <p>موج سفر، تحویل به‌موقع و خوراک لوب‌کات همان چیزهایی هستند که برنامه خط را جابه‌جا می‌کنند: اگر سفارش اتوسرویس دیر برسد یا خوراک نیاید، سهم قفسه از دست می‌رود حتی وقتی سهم گزارش‌شده سال ثابت بماند. پیش‌بینی این داشبورد هنوز این عوامل را به‌صورت زنده وارد مدل نکرده است. مدل، فروش هفتگی نمونه و سری عمومی آمریکا را می‌بیند.</p>
+      <p class="note">برآورد تجاری حجم روانکار خودرویی ایران: حدود ۵۷۴ میلیون لیتر در ۲۰۲۵ و رشد سالانه ۲٫۳۱ درصد تا ۲۰۳۰. <a href="https://www.mordorintelligence.com/industry-reports/iran-automotive-lubricants-market">Mordor Intelligence</a>. زنجیره نرخ لوب‌کات از نفت کوره: <a href="https://www.sedayebourse.ir/news/431171/%D8%B3%D9%88%D8%AF%D8%A2%D9%88%D8%B1%DB%8C-%D8%B1%D9%88%D8%A7%D9%86%DA%A9%D8%A7%D8%B1%D9%87%D8%A7-%D8%AF%D8%B1-%DA%AF%D8%B1%D9%88-%D8%A2%D9%82%D8%A7%DB%8C-%D8%AF%D9%84%D8%A7%D8%B1">صدای بورس</a>. خوانش خوراک و بسته‌بندی شرانل: <a href="https://enigma.ir/blog/sheranol-fundamental-analysis/">انیگما</a>. گزارش تحلیلی بهمن ۱۴۰۴: <a href="https://dl.tacodal.ir/Tacodal/2026/02/sheranol.pdf">تاکودال</a>.</p>
+    </section>`;
+}
+
+function renderMarket() {
+  document.getElementById("panel-market").innerHTML = `
+    <div class="subtabs" role="tablist" aria-label="زیربخش بازار">
+      <button type="button" role="tab" id="sub-share" aria-selected="true">سهم بازار</button>
+      <button type="button" role="tab" id="sub-matrix" aria-selected="false">ماتریس رقابتی</button>
+      <button type="button" role="tab" id="sub-drivers" aria-selected="false">عوامل فروش</button>
+    </div>
+    <div id="market-share" class="subpane on">${marketShareHtml()}</div>
+    <div id="market-matrix" class="subpane">${marketMatrixHtml()}</div>
+    <div id="market-drivers" class="subpane">${marketDriversHtml()}</div>`;
+  const pick = (which) => {
+    document.getElementById("market-share").classList.toggle("on", which === "share");
+    document.getElementById("market-matrix").classList.toggle("on", which === "matrix");
+    document.getElementById("market-drivers").classList.toggle("on", which === "drivers");
+    document.getElementById("sub-share").setAttribute("aria-selected", String(which === "share"));
+    document.getElementById("sub-matrix").setAttribute("aria-selected", String(which === "matrix"));
+    document.getElementById("sub-drivers").setAttribute("aria-selected", String(which === "drivers"));
+  };
+  document.getElementById("sub-share").addEventListener("click", () => pick("share"));
+  document.getElementById("sub-matrix").addEventListener("click", () => pick("matrix"));
+  document.getElementById("sub-drivers").addEventListener("click", () => pick("drivers"));
+  let step = 0;
+  const paint = () => {
+    const box = document.getElementById("market-spot");
+    if (!box) return;
+    const g = MARKET.groups[step % MARKET.groups.length];
+    const d = g.now - g.prev;
+    const way = d > 0 ? `${fa(d, 0)} واحد بالاتر از پارسال` : `${fa(Math.abs(d), 0)} واحد پایین‌تر از پارسال`;
+    box.innerHTML = `<b>نمایش همین لحظه · ${esc(g.name)}</b><p style="margin:.35em 0 0">سهم ایرانول ${fa(g.now, 0)}٪ و سهم سه رقیب ${fa(100 - g.now, 0)}٪ است. نسبت به ۹ ماهه ۱۴۰۳، ${way}. ${esc(g.stance)}.</p>`;
+    document.querySelectorAll("#market-share .mrow").forEach((row, idx) => row.classList.toggle("on", idx === step % MARKET.groups.length));
+    step += 1;
+  };
+  paint();
+  clearInterval(window.__marketTimer);
+  window.__marketTimer = setInterval(paint, 4000);
+  let di = 0;
+  const paintDriver = () => {
+    const box = document.getElementById("driver-spot");
+    if (!box) return;
+    const item = DRIVERS[di % DRIVERS.length];
+    const lane = item.lane === "volume" ? "حجم تقاضا" : item.lane === "brand" ? "انتخاب برند" : "مبلغ و توان عرضه";
+    box.innerHTML = `<b>عامل همین لحظه · ${esc(item.title)}</b><p style="margin:.35em 0 0">${esc(lane)}. ${esc(item.text)}</p>`;
+    document.querySelectorAll("#market-drivers article.drv").forEach((row) => row.classList.toggle("on", row.getAttribute("data-driver") === String(di % DRIVERS.length)));
+    di += 1;
+  };
+  paintDriver();
+  clearInterval(window.__driverTimer);
+  window.__driverTimer = setInterval(paintDriver, 4000);
+}
+
+function renderWhy() {
+  const b = SNAP.benefits;
+  const who = b.audiences.map((a) => `<article><h3>${esc(a.who)}</h3><p>${esc(a.text)}</p></article>`).join("");
+  const measured = b.measured.map((m) => `<li>${esc(m)}</li>`).join("");
+  const limits = b.limits.map((m) => `<li>${esc(m)}</li>`).join("");
+  document.getElementById("panel-why").innerHTML = `
+    <section class="card"><h2>چرا ایرانول این سامانه را می‌خواهد</h2><p style="line-height:1.9">${esc(b.lead)}</p></section>
+    <h2>برای هر مخاطب چه فرقی می‌کند</h2>
+    <div class="who">${who}</div>
+    <section class="card"><h2>چه چیزی در این نسخه اندازه گرفته شد</h2><ul>${measured}</ul><p class="note">این عددها خروجی محیط مرتبط است، نه صرفه‌جویی ثبت‌شده در دفاتر ایرانول.</p></section>
+    <section class="card" style="margin-top:12px"><h2>مرز صداقت این نسخه</h2><ul>${limits}</ul><p>${esc(b.tax)}</p></section>`;
+}
+
+function renderLive(live) {
+  const bits = live.lines.map((ln) => `${esc(ln.name)}: ${esc(ln.phase)} ${esc(ln.product || "—")} (${pct(ln.progress)})`).join(" · ");
+  const tank = live.tanks[0];
+  document.getElementById("live").innerHTML = `<i class="pulse"></i> <b>زنده، ساعت فشرده</b> <span>${esc(live.note)} سفارش رسیده‌شده در این پنجره: ${vol(live.orders_arrived_l)} از ${vol(live.orders_window_l)}. ${tank ? esc(tank.name) + " حدود " + vol(tank.level) + "." : ""} ${bits}</span>`;
+}
+
+function sources() {
+  const items = SNAP.meta.sources.map((s) => s.url ? `<a href="${esc(s.url)}">${esc(s.title)}</a>` : esc(s.title)).join(" · ");
+  document.getElementById("foot").innerHTML = `${esc(SNAP.meta.developer)} برای ${esc(SNAP.meta.customer)}، خطاب به ${esc(SNAP.meta.addressee)}. ${esc(SNAP.meta.trl_label)}. محاسبه: ${esc(SNAP.meta.generated)}.<br>منابع شکل محیط و داده واقعی: ${items}`;
+}
+
+async function boot() {
+  try {
+    SNAP = await (await fetch("/api/snapshot")).json();
+    document.getElementById("status").textContent = "";
+    renderHome(); renderForecast(); renderPlan(); renderStock(); renderOee(); renderScene(); renderTech(); renderMarket(); renderWhy(); sources();
+    const tick = async () => {
+      try { renderLive(await (await fetch("/api/live")).json()); } catch (err) { /* keep last frame */ }
+    };
+    await tick();
+    setInterval(tick, 3000);
+  } catch (err) {
+    document.getElementById("status").textContent = "داشبورد به سرویس محاسبه وصل نشد. از پوشه محصول اجرا کنید: python -m uvicorn api.server:app --port 8765";
+  }
+}
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "note": "عوامل منتشرشده. ضریب اثر ساخته نشده است. برآورد لیتر بازار خودرویی فروش ایرانول نیست.",
+  "lanes": {
+    "volume": "حجم تقاضا",
+    "brand": "انتخاب برند در اتوسرویس",
+    "money": "مبلغ فروش و توان عرضه"
+  },
+  "sources": [
+    "https://www.mordorintelligence.com/industry-reports/iran-automotive-lubricants-market",
+    "https://www.mordorintelligence.com/industry-reports/middle-east-automotive-lubricants-market",
+    "https://www.mordorintelligence.com/industry-reports/iran-automotive-engine-oils-market",
+    "https://asbe-bokhar.com/article/news/%D8%B2%D9%86%DA%AF-%D8%AE%D8%B7%D8%B1-%D8%AA%D9%88%D9%84%DB%8C%D8%AF%DA%A9%D9%86%D9%86%D8%AF%DA%AF%D8%A7%D9%86-%D8%A8%D8%AE%D8%B4-%D8%AE%D8%B5%D9%88%D8%B5%DB%8C-%D8%B1%D9%88%D8%BA%D9%86-%D9%85%D9%88/",
+    "https://www.marketreportanalytics.com/reports/iran-automotive-lubricants-industry-102595",
+    "https://iranol.ir/upload/upload/1687717750.pdf",
+    "https://cmi.iust.ac.ir/ijae/article-1-648-en.pdf",
+    "https://mrmehran.com/note-autoservice-motor-oil-brand/",
+    "https://enigma.ir/blog/sheranol-fundamental-analysis/",
+    "https://donya-e-eqtesad.com/%D8%A8%D8%AE%D8%B4-%DA%A9%D8%AF%D8%A7%D9%84-107/4000529-%D8%AB%D8%A8%D8%A7%D8%AA-%D8%AD%D8%A7%D8%B4%DB%8C%D9%87-%D8%B3%D9%88%D8%AF-%D8%B1%D9%88%D8%A7%D9%86%DA%A9%D8%A7%D8%B1%D9%87%D8%A7",
+    "https://www.sedayebourse.ir/news/431171/%D8%B3%D9%88%D8%AF%D8%A2%D9%88%D8%B1%DB%8C-%D8%B1%D9%88%D8%A7%D9%86%DA%A9%D8%A7%D8%B1%D9%87%D8%A7-%D8%AF%D8%B1-%DA%AF%D8%B1%D9%88-%D8%A2%D9%82%D8%A7%DB%8C-%D8%AF%D9%84%D8%A7%D8%B1",
+    "https://shmi.ir/%D8%A8%D8%B1%D8%B1%D8%B3%DB%8C-%D8%A2%D8%AE%D8%B1%DB%8C%D9%86-%D9%88%D8%B6%D8%B9-%D8%B5%D9%86%D8%B9%D8%AA-%D8%B1%D9%88%D8%A7%D9%86%DA%A9%D8%A7%D8%B1/",
+    "https://donya-e-eqtesad.com/%D8%A8%D8%AE%D8%B4-%DA%A9%D8%AF%D8%A7%D9%84-107/4043607-%D8%B1%D8%A7%D8%B2-%D8%AA%D8%AF%D8%A7%D9%88%D9%85-%D8%B3%D9%88%D8%AF%D8%A2%D9%88%D8%B1%DB%8C-%D8%B1%D9%88%D8%A7%D9%86%DA%A9%D8%A7%D8%B1%D9%87%D8%A7",
+    "https://www.automobilefarsi.com/interview/government-price-controls-remain-at-the-root-of-engine-oil-shortages14050813",
+    "https://dl.tacodal.ir/Tacodal/2026/02/sheranol.pdf"
+  ]
+}

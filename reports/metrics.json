@@ -1,0 +1,21 @@
+{
+  "plant_wape": 0.0626,
+  "naive_wape": 0.0833,
+  "forward_wape": 0.069,
+  "eia_wape": 0.1066,
+  "eia_naive": 0.2426,
+  "eia_id": "MLUUPUS1",
+  "eia_from": "1981-01-15",
+  "eia_to": "2026-09-15",
+  "change_base": 641.0,
+  "change_opt": 445.0,
+  "wash_base": 990.0,
+  "wash_opt": 550.0,
+  "otif_base": 0.4119,
+  "otif_opt": 0.848,
+  "oee_avg": 0.823,
+  "order_now": "COOL، VII، ZDDP، DET، PPD",
+  "dead_liters": 463545.9,
+  "smed_note": "۳۵٪ زمان تعویض، آماده‌سازی بیرون از خط فرض شده است (SMED). این عدد کرونومتر کارخانه ایرانول نیست.",
+  "scenario_note": "توقف سه‌روزه خط کوچک، تحویل به‌موقع را به 42.0% می‌رساند؛ نرسیدن ZDDP آن را به 12.5% می‌رساند."
+}
